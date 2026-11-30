@@ -18,11 +18,11 @@ import BarChartOutlined from "@mui/icons-material/BarChartOutlined";
 import KeyboardArrowDownOutlined from "@mui/icons-material/KeyboardArrowDownOutlined";
 import KeyboardArrowUpOutlined from "@mui/icons-material/KeyboardArrowUpOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
-import WarningAmberOutlined from "@mui/icons-material/WarningAmberOutlined";
 import { Card } from "@/components/property/parts";
 import { money, termsFor, type Offer, type OfferProperty, type OfferTerms } from "@/data/offers";
 import { OfferStatusChip } from "./chips";
 import OfferActionBar from "./OfferActionBar";
+import OfferStatusBanner from "./OfferStatusBanner";
 
 const labelSx = { color: "text.secondary", typography: "body1" } as const;
 const valueSx = { color: "text.primary", typography: "body1" } as const;
@@ -214,6 +214,7 @@ function DocumentsCard({ documents }: { documents: OfferTerms["documents"] }) {
 export default function OfferDetailView({ property, offer }: { property: OfferProperty; offer: Offer }) {
   const terms = termsFor(property, offer);
   const negotiated = offer.status === "Seller Negotiated";
+  const live = offer.status === "New";
   const address = `${property.street}, ${property.cityStateZip}`;
   const reduction = property.originalListPrice ? property.listPrice - property.originalListPrice : 0;
 
@@ -238,9 +239,10 @@ export default function OfferDetailView({ property, offer }: { property: OfferPr
 
   return (
     <Box
-      // The bottom padding keeps the fixed action bar from covering the last card
-      sx={(t) => ({ gridColumn: 1, gridRow: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3, pb: `${t.custom.layout.actionBarHeight}px` })}
+      // On a live offer, the bottom padding keeps the fixed action bar from covering the last card
+      sx={(t) => ({ gridColumn: 1, gridRow: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3, pb: live ? `${t.custom.layout.actionBarHeight}px` : 0 })}
     >
+      <OfferStatusBanner status={offer.status} />
       <Breadcrumbs aria-label="Breadcrumb" sx={{ typography: "body2", color: "text.secondary", "& .MuiBreadcrumbs-separator": { mx: 1 } }}>
         <Typography component={NextLink} href="/" variant="body2" sx={{ color: "text.secondary", textDecoration: "none" }}>
           Home
@@ -274,18 +276,6 @@ export default function OfferDetailView({ property, offer }: { property: OfferPr
             Market Insight
           </Button>
         </Box>
-
-        {negotiated && (
-          <Box sx={{ display: "flex", justifyContent: "center" }}>
-            <Box
-              role="status"
-              sx={(t) => ({ display: "inline-flex", alignItems: "center", gap: 1, px: 1.5, py: 1, borderRadius: "4px", bgcolor: t.palette.warning.light, ...t.typography.body2, color: "text.primary" })}
-            >
-              <WarningAmberOutlined sx={(t) => ({ fontSize: 16, color: t.palette.warning.main })} />
-              The Seller has Negotiated these Terms.
-            </Box>
-          </Box>
-        )}
 
         <Box sx={(t) => ({ bgcolor: t.palette.slate[50], borderRadius: `${t.custom.radius.md}px`, p: 3, display: "flex", flexDirection: "column", gap: 2 })}>
           <Typography variant="h5" sx={{ color: "text.primary" }}>
@@ -339,7 +329,7 @@ export default function OfferDetailView({ property, offer }: { property: OfferPr
       <ContingenciesCard terms={terms} />
       <AgentFeedbackCard {...feedback} />
       <DocumentsCard documents={terms.documents} />
-      <OfferActionBar />
+      {live && <OfferActionBar />}
     </Box>
   );
 }

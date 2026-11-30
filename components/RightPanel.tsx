@@ -37,7 +37,7 @@ import {
 } from "@/data/messages";
 import { priceReductions } from "@/data/priceReductions";
 import { squatterContractors, type Contractor } from "@/data/contractors";
-import { adviceFor, conversationFor, findOffer, listAnswers, newOfferCount, newOffersByProperty, type Offer, type OfferAdvice, type OfferProperty } from "@/data/offers";
+import { adviceFor, conversationFor, findOffer, hasActionBar, listAnswers, newOfferCount, newOffersByProperty, type Offer, type OfferAdvice, type OfferProperty } from "@/data/offers";
 import { subject } from "@/data/property";
 import NoteAnchor from "@/components/notes/NoteAnchor";
 import NoteHotspot from "@/components/notes/NoteHotspot";
@@ -1044,8 +1044,8 @@ export default function RightPanel() {
         <Box
           component="aside"
           sx={(t) => ({
-            // On offer pages the panel ends above the fixed action bar
-            maxHeight: `calc(100vh - ${32 + (onOfferPage ? t.custom.layout.actionBarHeight : 0)}px)`,
+            // On a live offer page the panel ends above the fixed action bar
+            maxHeight: `calc(100vh - ${32 + (hasActionBar(pathname) ? t.custom.layout.actionBarHeight : 0)}px)`,
             overflowY: "auto",
             bgcolor: "background.paper",
             borderRadius: `${t.custom.radius.md}px`,

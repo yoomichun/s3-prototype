@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, u
 import ButtonBase from "@mui/material/ButtonBase";
 import Box from "@mui/material/Box";
 import { notesColors } from "./notesColors";
+import { hasActionBar } from "@/data/offers";
 
 const STORAGE_KEY = "design-notes";
 
@@ -64,7 +65,7 @@ function setStored(next: boolean) {
 }
 
 export default function NotesProvider({ children }: { children: React.ReactNode }) {
-  const onOfferPage = usePathname().startsWith("/offers/");
+  const barShowing = hasActionBar(usePathname());
   const on = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -103,7 +104,7 @@ export default function NotesProvider({ children }: { children: React.ReactNode 
           width: 240,
           height: 50,
           // On narrower windows the offer action bar's buttons reach this corner, so sit above the bar instead
-          ...(onOfferPage && { "@media (max-width: 1039.95px)": { bottom: t.custom.layout.actionBarHeight + 12 } }),
+          ...(barShowing && { "@media (max-width: 1039.95px)": { bottom: t.custom.layout.actionBarHeight + 12 } }),
         })}
       >
         {/* Soft pink blur behind the pill; this is the part that pulses. It is a sibling of the button so the button's fill covers it. */}

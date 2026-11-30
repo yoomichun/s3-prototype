@@ -31,6 +31,10 @@ const percent = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(1)}%`;
 
 export type OfferStatus = "New" | "Buyer Declined" | "Seller Declined" | "Seller Accepted" | "Seller Negotiated";
 
+/** The action bar (decline, negotiate, accept) shows only on a New offer's page */
+export const hasActionBar = (pathname: string) =>
+  pathname.startsWith("/offers/") && findOffer(pathname.split("/")[2] ?? "")?.offer.status === "New";
+
 /** Offers that still need a decision */
 export const isOpen = (s: OfferStatus) => s === "New" || s === "Seller Negotiated";
 
