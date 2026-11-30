@@ -43,7 +43,9 @@ export default function OfferActionBar() {
         height: t.custom.layout.actionBarHeight,
         display: "flex",
         alignItems: "center",
-        justifyContent: "center",
+        // The first button lines up with the left edge of the page cards
+        justifyContent: "flex-start",
+        pl: `${t.custom.layout.contentGutter}px`,
         gap: 3,
         bgcolor: alpha(t.palette.common.white, 0.95),
       })}
