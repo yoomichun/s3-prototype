@@ -92,7 +92,9 @@ export default function PriceReductionsView() {
     return active ? priceReductions.filter(active.match) : priceReductions;
   }, [filter]);
 
-  const allHighApproved = highConfidence.every((r) => approvedIds.has(r.id));
+  // The card counts the high-confidence reductions still waiting, so it drops to 0 after Approve all
+  const highWaiting = highConfidence.filter((r) => !approvedIds.has(r.id)).length;
+  const allHighApproved = highWaiting === 0;
 
   const approveHigh = () => {
     setApprovedIds((prev) => new Set([...prev, ...highConfidence.map((r) => r.id)]));
@@ -112,7 +114,7 @@ export default function PriceReductionsView() {
         <StatCard label="Pending price reduction requests" value={priceReductions.filter((r) => r.pending).length} />
         <StatCard
           label="High-confidence price reductions"
-          value={highConfidence.length}
+          value={highWaiting}
           action={
             <NoteAnchor id="bulk-approve" side="right" placement="top-start">
               <Button
