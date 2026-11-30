@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import ButtonBase from "@mui/material/ButtonBase";
 import Box from "@mui/material/Box";
@@ -63,6 +64,7 @@ function setStored(next: boolean) {
 }
 
 export default function NotesProvider({ children }: { children: React.ReactNode }) {
+  const onOfferPage = usePathname().startsWith("/offers/");
   const on = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -92,7 +94,18 @@ export default function NotesProvider({ children }: { children: React.ReactNode 
   return (
     <NotesContext.Provider value={value}>
       {children}
-      <Box sx={{ position: "fixed", right: 20, bottom: 20, zIndex: 1250, width: 240, height: 50 }}>
+      <Box
+        sx={(t) => ({
+          position: "fixed",
+          right: 20,
+          bottom: 20,
+          zIndex: 1250,
+          width: 240,
+          height: 50,
+          // On narrower windows the offer action bar's buttons reach this corner, so sit above the bar instead
+          ...(onOfferPage && { "@media (max-width: 1239.95px)": { bottom: t.custom.layout.actionBarHeight + 12 } }),
+        })}
+      >
         {/* Soft pink blur behind the pill; this is the part that pulses. It is a sibling of the button so the button's fill covers it. */}
         <Box
           aria-hidden

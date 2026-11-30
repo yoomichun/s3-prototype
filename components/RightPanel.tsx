@@ -835,7 +835,7 @@ function Conversation({ config = defaultConversation, onSwitchContact }: { confi
 
   if (compact) {
     return (
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <LabelChip label={config.contactType} bg={t.palette.primary.light} />
           <Typography variant="h3" sx={{ color: "text.secondary" }}>

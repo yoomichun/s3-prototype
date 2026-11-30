@@ -1,28 +1,44 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { alpha } from "@mui/material/styles";
 
 // Left to right, with the button widths from Figma (node 131:19227)
 const actions = [
-  { label: "Decline offer", color: "error.main", width: 113 },
-  { label: "Negotiate offer", color: "warning.main", width: 127 },
-  { label: "Accept offer", color: "primary.main", width: 109 },
-] as const;
+  { label: "Decline offer", primary: false, width: 140 },
+  { label: "Negotiate offer", primary: false, width: 157 },
+  { label: "Accept offer", primary: true, width: 136 },
+];
 
-/** Action bar fixed to the bottom of the window on offer pages. The buttons are visual only for now. */
+/** The left nav's current width, followed while it collapses or expands. Null until measured. */
+function useLeftNavWidth() {
+  const [width, setWidth] = useState<number | null>(null);
+  useEffect(() => {
+    const nav = document.getElementById("left-nav");
+    if (!nav) return;
+    const observer = new ResizeObserver(() => setWidth(nav.getBoundingClientRect().width));
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, []);
+  return width;
+}
+
+/** Action bar fixed to the bottom of the window on offer pages, beside the left nav. The buttons are visual only for now. */
 export default function OfferActionBar() {
+  const navWidth = useLeftNavWidth();
   return (
     <Box
       role="group"
       aria-label="Offer actions"
       sx={(t) => ({
         position: "fixed",
-        left: 0,
-        right: 0,
+        left: navWidth ?? t.custom.layout.navWidth,
+        // Figma stops the bar one gutter short of the window edge, level with the right panel
+        right: t.custom.layout.contentGutter,
         bottom: 0,
-        // Above the page, nav and right panel; below dialogs
+        // Above the page and right panel; below dialogs
         zIndex: 1200,
         height: t.custom.layout.actionBarHeight,
         display: "flex",
@@ -35,20 +51,27 @@ export default function OfferActionBar() {
       {actions.map((action) => (
         <Button
           key={action.label}
-          variant="contained"
+          variant={action.primary ? "contained" : "outlined"}
           disableElevation
-          sx={{
+          sx={(t) => ({
             width: action.width,
-            height: 32,
-            px: 2,
-            py: 0.75,
+            height: 40,
+            px: 3,
+            py: 1,
             borderRadius: "4px",
             whiteSpace: "nowrap",
-            typography: "button",
-            color: "common.white",
-            bgcolor: action.color,
-            "&:hover": { bgcolor: action.color, filter: "brightness(0.92)" },
-          }}
+            fontSize: 16,
+            lineHeight: "24px",
+            fontWeight: t.typography.fontWeightMedium,
+            ...(action.primary
+              ? { bgcolor: "primary.main", color: "common.white", "&:hover": { bgcolor: "primary.dark" } }
+              : {
+                  bgcolor: "common.white",
+                  color: "primary.main",
+                  border: `1px solid ${t.palette.primary.main}`,
+                  "&:hover": { bgcolor: "primary.light", border: `1px solid ${t.palette.primary.main}` },
+                }),
+          })}
         >
           {action.label}
         </Button>

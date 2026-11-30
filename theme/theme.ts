@@ -104,7 +104,7 @@ const theme = createTheme({
     radius: { sm: 4, md: 8, pill: 32 },
     // "drop shadow/low" in Figma, used by map controls
     shadow: { low: "0px 2px 8px 0px #232A3526", lowSoft: "0px 2px 4px 0px #232A3526" },
-    layout: { navWidth: 256, navItemWidth: 240, rightPanelWidth: 330, contentGutter: 24, actionBarHeight: 80 },
+    layout: { navWidth: 256, navItemWidth: 240, rightPanelWidth: 330, contentGutter: 24, actionBarHeight: 88 },
   },
 });
 
