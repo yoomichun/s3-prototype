@@ -22,6 +22,7 @@ import WarningAmberOutlined from "@mui/icons-material/WarningAmberOutlined";
 import { Card } from "@/components/property/parts";
 import { money, termsFor, type Offer, type OfferProperty, type OfferTerms } from "@/data/offers";
 import { OfferStatusChip } from "./chips";
+import OfferActionBar from "./OfferActionBar";
 
 const labelSx = { color: "text.secondary", typography: "body1" } as const;
 const valueSx = { color: "text.primary", typography: "body1" } as const;
@@ -236,7 +237,10 @@ export default function OfferDetailView({ property, offer }: { property: OfferPr
   ];
 
   return (
-    <Box sx={{ gridColumn: 1, gridRow: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
+    <Box
+      // The bottom padding keeps the fixed action bar from covering the last card
+      sx={(t) => ({ gridColumn: 1, gridRow: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3, pb: `${t.custom.layout.actionBarHeight}px` })}
+    >
       <Breadcrumbs aria-label="Breadcrumb" sx={{ typography: "body2", color: "text.secondary", "& .MuiBreadcrumbs-separator": { mx: 1 } }}>
         <Typography component={NextLink} href="/" variant="body2" sx={{ color: "text.secondary", textDecoration: "none" }}>
           Home
@@ -335,6 +339,7 @@ export default function OfferDetailView({ property, offer }: { property: OfferPr
       <ContingenciesCard terms={terms} />
       <AgentFeedbackCard {...feedback} />
       <DocumentsCard documents={terms.documents} />
+      <OfferActionBar />
     </Box>
   );
 }

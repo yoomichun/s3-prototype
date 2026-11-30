@@ -241,6 +241,9 @@ export default function LeftNav() {
         top: 0,
         alignSelf: "flex-start",
         height: "100vh",
+        // Offer pages have a fixed action bar along the bottom; keep the footer and collapse button above it
+        pb: pathname.startsWith("/offers/") ? `${t.custom.layout.actionBarHeight}px` : 0,
+        boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
         bgcolor: "nav.bg",

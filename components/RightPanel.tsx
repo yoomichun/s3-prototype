@@ -1044,7 +1044,8 @@ export default function RightPanel() {
         <Box
           component="aside"
           sx={(t) => ({
-            maxHeight: "calc(100vh - 32px)",
+            // On offer pages the panel ends above the fixed action bar
+            maxHeight: `calc(100vh - ${32 + (onOfferPage ? t.custom.layout.actionBarHeight : 0)}px)`,
             overflowY: "auto",
             bgcolor: "background.paper",
             borderRadius: `${t.custom.radius.md}px`,
