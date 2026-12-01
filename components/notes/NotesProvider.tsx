@@ -1,12 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Box from "@mui/material/Box";
 import FloatingPill from "./FloatingPill";
-import EarlierVersionsMenu from "./EarlierVersionsMenu";
 import { hasActionBar } from "@/data/offers";
-import { isEarlierVersion } from "@/data/earlierVersions";
+import { earlierIterationHref, isEarlierVersion } from "@/data/earlierVersions";
 
 const STORAGE_KEY = "design-notes";
 
@@ -110,7 +110,9 @@ export default function NotesProvider({ children }: { children: React.ReactNode 
             ...(barShowing && { "@media (max-width: 1099.95px)": { bottom: t.custom.layout.actionBarHeight + 12 } }),
           })}
         >
-          <EarlierVersionsMenu compact={barShowing} />
+          <FloatingPill component={Link} href={earlierIterationHref} width={200} compactWidth={barShowing ? 130 : undefined}>
+            Earlier iteration
+          </FloatingPill>
           <FloatingPill width={240} compactWidth={barShowing ? 160 : undefined} active={on} onClick={toggle} aria-pressed={on}>
             {on ? "Hide design notes" : "Show design notes"}
           </FloatingPill>

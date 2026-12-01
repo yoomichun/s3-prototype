@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
@@ -11,7 +11,9 @@ import { comments } from "@/data/earlierChat";
 const semibold = { fontWeight: "fontWeightMedium" } as const;
 
 export default function CommentDrawer() {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
+  // Next keeps a left page mounted but hidden, so close the drawer on the way out for the next visit
+  useLayoutEffect(() => () => setOpen(false), []);
   // Closed content fades out and leaves the tab order once the slide has finished
   const hideWhenClosed = {
     opacity: open ? 1 : 0,

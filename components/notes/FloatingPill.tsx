@@ -1,9 +1,16 @@
 import Box from "@mui/material/Box";
 import ButtonBase, { type ButtonBaseProps } from "@mui/material/ButtonBase";
+import type { LinkProps } from "next/link";
 import { notesColors } from "./notesColors";
 
 // `compactWidth` shrinks the pill on narrower windows, where it has to share a row with the offer action bar's buttons
-type Props = Omit<ButtonBaseProps, "sx"> & { width: number; compactWidth?: number; active?: boolean };
+type Props = Omit<ButtonBaseProps, "sx"> & {
+  width: number;
+  compactWidth?: number;
+  active?: boolean;
+  // Set when the pill is rendered as a link
+  href?: LinkProps["href"] & string;
+};
 
 const compactQuery = "@media (max-width: 1259.95px)";
 
