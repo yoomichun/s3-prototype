@@ -15,22 +15,69 @@ export const navMain: NavEntry[] = [
 
 export const navFooter: NavEntry[] = [{ label: "View as", chevron: true }, { label: "Setting" }, { label: "Log Out" }];
 
-export const comments = [
-  {
-    date: "11/11/23",
-    time: "9:01 AM",
-    name: "Miguel Marquez",
-    role: "Disposition Manager",
-    text: "After extensive repair, I agree with Agent\u2019s suggested List Price.",
-  },
-  {
-    date: "11/09/23",
-    time: "7:23 AM",
-    name: "Billy Bob",
-    role: "Agent",
-    text: "BPO was QA\u2019ed and sound, property needs at minimum janitorial services, lawn care and trash out.",
-  },
-];
+export type CommentEntry = { id: string; date: string; time: string; name: string; role: string; text: string; roomy?: boolean };
+
+export type CommentAudience = "Agent" | "Seller";
+
+export const commentAudiences: CommentAudience[] = ["Agent", "Seller"];
+
+// Who signs the messages typed into the drawer
+export const dispositionManager = { name: "Miguel Marquez", role: "Disposition Manager" };
+
+// Newest first. The agent thread comes from Figma; the seller thread is made-up sample history.
+export const commentThreads: Record<CommentAudience, CommentEntry[]> = {
+  Agent: [
+    {
+      id: "agent-2",
+      date: "11/11/23",
+      time: "9:01 AM",
+      ...dispositionManager,
+      text: "After extensive repair, I agree with Agent\u2019s suggested List Price.",
+    },
+    {
+      id: "agent-1",
+      date: "11/09/23",
+      time: "7:23 AM",
+      name: "Billy Bob",
+      role: "Agent",
+      text: "BPO was QA\u2019ed and sound, property needs at minimum janitorial services, lawn care and trash out.",
+      // Figma leaves more room under this entry's timestamp
+      roomy: true,
+    },
+  ],
+  Seller: [
+    {
+      id: "seller-4",
+      date: "11/10/23",
+      time: "4:42 PM",
+      name: "Dana Whitaker",
+      role: "Seller",
+      text: "Approved. Please go ahead with the cleaning and lawn care this week.",
+    },
+    {
+      id: "seller-3",
+      date: "11/10/23",
+      time: "11:15 AM",
+      ...dispositionManager,
+      text: "The estimate for the window and bathroom repairs is $2,230. Do you want to move forward?",
+    },
+    {
+      id: "seller-2",
+      date: "11/08/23",
+      time: "2:08 PM",
+      name: "Dana Whitaker",
+      role: "Seller",
+      text: "Do we have the broker price opinion back yet? I would like to list before the holidays.",
+    },
+    {
+      id: "seller-1",
+      date: "11/07/23",
+      time: "10:30 AM",
+      ...dispositionManager,
+      text: "The agent visited the property today. I will share the results once the review is done.",
+    },
+  ],
+};
 
 export const general = [
   ["Agent Name", "John Green"],

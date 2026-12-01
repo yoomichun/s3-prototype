@@ -1,19 +1,47 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { comments } from "@/data/earlierChat";
+import {
+  commentAudiences,
+  commentThreads,
+  dispositionManager,
+  type CommentAudience,
+  type CommentEntry,
+} from "@/data/earlierChat";
 
 const semibold = { fontWeight: "fontWeightMedium" } as const;
+
+const stamp = (now: Date) => ({
+  date: now.toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "2-digit" }),
+  time: now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+});
 
 export default function CommentDrawer() {
   const [open, setOpen] = useState(false);
   // Next keeps a left page mounted but hidden, so close the drawer on the way out for the next visit
   useLayoutEffect(() => () => setOpen(false), []);
+  const [audience, setAudience] = useState<CommentAudience>("Agent");
+  const [threads, setThreads] = useState(commentThreads);
+  const [drafts, setDrafts] = useState<Record<CommentAudience, string>>({ Agent: "", Seller: "" });
+  const scroller = useRef<HTMLDivElement>(null);
+  const draft = drafts[audience];
+
+  const send = () => {
+    const text = draft.trim();
+    if (!text) return;
+    const entry: CommentEntry = { id: crypto.randomUUID(), ...stamp(new Date()), ...dispositionManager, text };
+    setThreads((current) => ({ ...current, [audience]: [entry, ...current[audience]] }));
+    setDrafts((current) => ({ ...current, [audience]: "" }));
+    // The new message lands at the top of the history
+    scroller.current?.scrollTo({ top: 0, behavior: "smooth" });
+  };
   // Closed content fades out and leaves the tab order once the slide has finished
   const hideWhenClosed = {
     opacity: open ? 1 : 0,
@@ -34,6 +62,7 @@ export default function CommentDrawer() {
       })}
     >
       <Box
+        ref={scroller}
         sx={(t) => ({
           position: "sticky",
           top: t.custom.earlier.bannerHeight,
@@ -61,22 +90,35 @@ export default function CommentDrawer() {
           <Box sx={{ display: "flex", flexDirection: "column", gap: "100px", ...hideWhenClosed }}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 3, pt: 3, pb: 2, borderBottom: 1, borderColor: "divider" }}>
               <Box sx={{ px: 2 }}>
-                <Box sx={{ display: "flex", width: "fit-content", height: 36, borderBottom: 1, borderColor: "divider" }}>
-                  {["Agent", "Seller"].map((tab, i) => (
-                    <Typography
-                      key={tab}
-                      variant="body2"
-                      sx={{ height: 36, px: 1.5, py: 1, ...(i === 0 && { color: "primary.main", borderBottom: 2, borderColor: "primary.main" }) }}
-                    >
-                      {tab}
-                    </Typography>
+                <Tabs
+                  value={audience}
+                  onChange={(_, value: CommentAudience) => setAudience(value)}
+                  aria-label="Comment history"
+                  sx={{ width: "fit-content", height: 36, minHeight: 36, borderBottom: 1, borderColor: "divider" }}
+                >
+                  {commentAudiences.map((name) => (
+                    <Tab
+                      key={name}
+                      value={name}
+                      label={name}
+                      sx={{
+                        minWidth: 0,
+                        height: 36,
+                        minHeight: 36,
+                        px: 1.5,
+                        py: 1,
+                        typography: "body2",
+                        textTransform: "none",
+                        color: "text.primary",
+                      }}
+                    />
                   ))}
-                </Box>
+                </Tabs>
               </Box>
 
               <Box sx={{ display: "flex", flexDirection: "column", gap: 2, px: 2 }}>
-                {comments.map((comment, i) => (
-                  <Box key={comment.date} sx={{ display: "flex", flexDirection: "column", gap: i === 0 ? 1 : 2, pt: 1, pb: 2 }}>
+                {threads[audience].map((comment) => (
+                  <Box key={comment.id} sx={{ display: "flex", flexDirection: "column", gap: comment.roomy ? 2 : 1, pt: 1, pb: 2 }}>
                     <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                       <Typography variant="body2" sx={semibold}>
                         {comment.date}
@@ -87,7 +129,7 @@ export default function CommentDrawer() {
                       <Typography variant="body2">{comment.name}</Typography>
                       <Typography variant="caption">{comment.role}</Typography>
                     </Box>
-                    <Typography variant="body2" sx={{ mt: i === 0 ? 1 : 0 }}>
+                    <Typography variant="body2" sx={{ mt: comment.roomy ? 0 : 1, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                       {comment.text}
                     </Typography>
                   </Box>
@@ -101,23 +143,40 @@ export default function CommentDrawer() {
               </Box>
             </Box>
 
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 2, p: 2, alignItems: "flex-start" }}>
+            <Box
+              component="form"
+              onSubmit={(e: React.FormEvent) => {
+                e.preventDefault();
+                send();
+              }}
+              sx={{ display: "flex", flexDirection: "column", gap: 2, p: 2, alignItems: "flex-start" }}
+            >
               <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
                 <Typography variant="body2" sx={semibold}>
-                  Message Agent
+                  Message {audience}
                 </Typography>
                 <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                  Vied by the Agent only.
+                  {/* "Vied" is the wording in the Figma design */}
+                  {audience === "Agent" ? "Vied by the Agent only." : "Viewed by the Seller only."}
                 </Typography>
               </Box>
               <TextField
                 multiline
                 rows={4}
                 fullWidth
-                slotProps={{ htmlInput: { "aria-label": "Message Agent" } }}
+                value={draft}
+                onChange={(e) => setDrafts((current) => ({ ...current, [audience]: e.target.value }))}
+                onKeyDown={(e) => {
+                  // Enter sends, Shift+Enter starts a new line
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    send();
+                  }
+                }}
+                slotProps={{ htmlInput: { "aria-label": `Message ${audience}` } }}
                 sx={{ "& .MuiOutlinedInput-root": { height: 120, alignItems: "flex-start", px: 1.5, py: 1.5 } }}
               />
-              <Button variant="contained" sx={{ typography: "caption", ...semibold, px: 1.5, py: 1, minWidth: 0 }}>
+              <Button type="submit" variant="contained" sx={{ typography: "caption", ...semibold, px: 1.5, py: 1, minWidth: 0 }}>
                 Send
               </Button>
             </Box>
