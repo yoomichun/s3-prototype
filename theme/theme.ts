@@ -14,18 +14,22 @@ declare module "@mui/material/styles" {
     };
     nav: { bg: string; groupOpen: string; subItem: string };
     tabTrack: string;
+    // Colors used only by the earlier version pages (Figma node 138:23116)
+    earlier: { navBg: string; navSelected: string; logoText: string; dotSold: string; dotListing: string };
   }
   interface PaletteOptions {
     slate?: Palette["slate"];
     accent?: Palette["accent"];
     nav?: Palette["nav"];
     tabTrack?: string;
+    earlier?: Palette["earlier"];
   }
   interface Theme {
     custom: {
       radius: { sm: number; md: number; pill: number };
       shadow: { low: string; lowSoft: string };
       layout: { navWidth: number; navItemWidth: number; rightPanelWidth: number; contentGutter: number; actionBarHeight: number };
+      earlier: { navWidth: number; drawerWidth: number; drawerCollapsedWidth: number; drawerBorder: number; bannerHeight: number };
     };
   }
   interface ThemeOptions {
@@ -63,6 +67,7 @@ const theme = createTheme({
     },
     nav: { bg: "#061D33", groupOpen: "#040F1A", subItem: "#082C42" },
     tabTrack: "#EBEBEB",
+    earlier: { navBg: "#172948", navSelected: "rgba(255,255,255,0.15)", logoText: "#F0F8FC", dotSold: "#F7CE45", dotListing: "#4CAF50" },
   },
   typography: {
     fontFamily,
@@ -105,6 +110,7 @@ const theme = createTheme({
     // "drop shadow/low" in Figma, used by map controls
     shadow: { low: "0px 2px 8px 0px #232A3526", lowSoft: "0px 2px 4px 0px #232A3526" },
     layout: { navWidth: 256, navItemWidth: 240, rightPanelWidth: 330, contentGutter: 24, actionBarHeight: 88 },
+    earlier: { navWidth: 236, drawerWidth: 236, drawerCollapsedWidth: 77, drawerBorder: 5, bannerHeight: 40 },
   },
 });
 

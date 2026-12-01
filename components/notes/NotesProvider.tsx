@@ -2,10 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import ButtonBase from "@mui/material/ButtonBase";
 import Box from "@mui/material/Box";
-import { notesColors } from "./notesColors";
+import FloatingPill from "./FloatingPill";
+import EarlierVersionsMenu from "./EarlierVersionsMenu";
 import { hasActionBar } from "@/data/offers";
+import { isEarlierVersion } from "@/data/earlierVersions";
 
 const STORAGE_KEY = "design-notes";
 
@@ -65,7 +66,8 @@ function setStored(next: boolean) {
 }
 
 export default function NotesProvider({ children }: { children: React.ReactNode }) {
-  const barShowing = hasActionBar(usePathname());
+  const pathname = usePathname();
+  const barShowing = hasActionBar(pathname);
   const on = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -95,55 +97,25 @@ export default function NotesProvider({ children }: { children: React.ReactNode 
   return (
     <NotesContext.Provider value={value}>
       {children}
-      <Box
-        sx={(t) => ({
-          position: "fixed",
-          right: 20,
-          bottom: 20,
-          zIndex: 1250,
-          width: 240,
-          height: 50,
-          // On narrower windows the offer action bar's buttons reach this corner, so sit above the bar instead
-          ...(barShowing && { "@media (max-width: 1039.95px)": { bottom: t.custom.layout.actionBarHeight + 12 } }),
-        })}
-      >
-        {/* Soft pink blur behind the pill; this is the part that pulses. It is a sibling of the button so the button's fill covers it. */}
+      {!isEarlierVersion(pathname) && (
         <Box
-          aria-hidden
-          sx={{
-            position: "absolute",
-            inset: 0,
-            borderRadius: "48px",
-            bgcolor: notesColors.glow,
-            filter: "blur(9.1px)",
-            animation: "notesPillGlow 2.4s ease-in-out infinite",
-            "@keyframes notesPillGlow": {
-              "0%, 100%": { transform: "scale(1)", opacity: 1 },
-              "50%": { transform: "scale(1.06)", opacity: 0.55 },
-            },
-            "@media (prefers-reduced-motion: reduce)": { animation: "none" },
-          }}
-        />
-        <ButtonBase
-          onClick={toggle}
-          aria-pressed={on}
           sx={(t) => ({
-            position: "absolute",
-            inset: 0,
-            borderRadius: "48px",
-            bgcolor: on ? notesColors.accent : notesColors.white,
-            border: `1px solid ${on ? notesColors.white : notesColors.accent}`,
-            color: on ? notesColors.white : notesColors.accent,
-            fontFamily: t.typography.fontFamily,
-            fontSize: 20,
-            lineHeight: "32px",
-            fontWeight: t.typography.fontWeightMedium,
-            "&:focus-visible": { outline: `2px solid ${notesColors.accent}`, outlineOffset: 3 },
+            position: "fixed",
+            right: 20,
+            bottom: 20,
+            zIndex: 1250,
+            display: "flex",
+            gap: 1.5,
+            // On narrower windows the offer action bar's buttons reach this corner, so sit above the bar instead
+            ...(barShowing && { "@media (max-width: 1099.95px)": { bottom: t.custom.layout.actionBarHeight + 12 } }),
           })}
         >
-          {on ? "Hide design notes" : "Show design notes"}
-        </ButtonBase>
-      </Box>
+          <EarlierVersionsMenu compact={barShowing} />
+          <FloatingPill width={240} compactWidth={barShowing ? 160 : undefined} active={on} onClick={toggle} aria-pressed={on}>
+            {on ? "Hide design notes" : "Show design notes"}
+          </FloatingPill>
+        </Box>
+      )}
     </NotesContext.Provider>
   );
 }
